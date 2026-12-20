@@ -104,3 +104,9 @@ frontend/design/
 *.tgz
 *.7z
 !.mvn/wrapper/maven-wrapper.jar
+
+!/experiments/distributed-scheduling/README.md
+experiments/**/runs/
+experiments/**/output/
+experiments/**/*.csv
+*.diff

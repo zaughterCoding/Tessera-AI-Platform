@@ -30,6 +30,7 @@ public class GenerationProperties {
   private int adaptivePauseSeconds = 5;
   private int dispatchBatch = 20;
   private int pollBatch = 20;
+  private int pollConcurrency = 4;
   private int dispatchIntervalMs = 2000;
   private int pollScanIntervalMs = 2000;
   private int leaseSeconds = 30;
@@ -59,6 +60,7 @@ public class GenerationProperties {
     requireRange("adaptive-pause-seconds", adaptivePauseSeconds, 1, 3600);
     requireRange("dispatch-batch", dispatchBatch, 1, 200);
     requireRange("poll-batch", pollBatch, 1, 200);
+    requireRange("poll-concurrency", pollConcurrency, 1, 64);
     requireRange("dispatch-interval-ms", dispatchIntervalMs, 200, 60000);
     requireRange("poll-scan-interval-ms", pollScanIntervalMs, 200, 60000);
     requireRange("lease-seconds", leaseSeconds, 5, 600);

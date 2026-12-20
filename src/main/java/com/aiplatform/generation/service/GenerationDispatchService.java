@@ -270,10 +270,16 @@ public class GenerationDispatchService {
   /** 轮询认领同样只做短事务，查询在提交后执行。 */
   @Transactional
   public List<AttemptClaim> claimDuePolls() {
-    if (!properties.isPollingEnabled()) {
+    return claimDuePolls(properties.getPollBatch());
+  }
+
+  @Transactional
+  public List<AttemptClaim> claimDuePolls(int maxClaims) {
+    if (maxClaims <= 0 || !properties.isPollingEnabled()) {
       return Collections.emptyList();
     }
-    List<ProviderAttempt> rows = attempts.selectDueForPoll(properties.getPollBatch());
+    int limit = Math.min(maxClaims, properties.getPollBatch());
+    List<ProviderAttempt> rows = attempts.selectDueForPoll(limit);
     List<AttemptClaim> claims = new ArrayList<>();
     for (ProviderAttempt row : rows) {
       if (!adapter.canPoll(row.getAttemptKey())) {

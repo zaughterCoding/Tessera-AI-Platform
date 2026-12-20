@@ -47,7 +47,7 @@
   <update id="initEffectiveInFlight">
     UPDATE provider_channel
     SET effective_in_flight = LEAST(COALESCE(effective_in_flight, #{initial}), max_in_flight),
-        adaptive_window_at = NOW(3)
+        adaptive_window_at = COALESCE(adaptive_window_at, NOW(3))
     WHERE code = #{code}
   </update>
 
@@ -59,12 +59,17 @@
   <update id="growEffectiveInFlight">
     UPDATE provider_channel
     SET effective_in_flight = effective_in_flight + 1, adaptive_window_at = NOW(3)
-    WHERE id = #{channelId} AND effective_in_flight &lt; max_in_flight
+    WHERE id = #{channelId} AND effective_in_flight IS NOT NULL
+      AND effective_in_flight &lt; max_in_flight
+      AND in_flight &gt;= effective_in_flight AND queued &gt; 0
+      AND (dispatch_paused_until IS NULL OR dispatch_paused_until &lt;= NOW(3))
       AND adaptive_window_at &lt;= DATE_SUB(NOW(3), INTERVAL #{windowSeconds} SECOND)
   </update>
 
   <update id="resetAdaptiveWindow">
     UPDATE provider_channel SET adaptive_window_at = NOW(3) WHERE id = #{channelId}
+      AND effective_in_flight IS NOT NULL
+      AND (in_flight &lt; effective_in_flight OR queued = 0)
   </update>
 
   <update id="halveEffectiveInFlight">

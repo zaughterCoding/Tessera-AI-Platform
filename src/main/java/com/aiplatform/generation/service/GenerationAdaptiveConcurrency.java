@@ -50,9 +50,8 @@ public class GenerationAdaptiveConcurrency {
     if (!enabled()) {
       return;
     }
-    if (claimed >= slots && channel.getQueued() > claimed) {
-      channels.growEffectiveInFlight(channel.getId(), properties.getAdaptiveWindowSeconds());
-    } else {
+    if (channels.growEffectiveInFlight(channel.getId(),
+        properties.getAdaptiveWindowSeconds()) == 0) {
       channels.resetAdaptiveWindow(channel.getId());
     }
   }

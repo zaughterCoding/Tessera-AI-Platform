@@ -96,6 +96,8 @@ A naive FIFO queue lets one heavy user who submits 100 tasks starve everyone els
 → Light-user P95 queue wait drops from **62.5 s to 1.8 s** with unchanged total throughput. A 3:1 weight yields a **3.03** completion ratio.
 
 ### 📉 AIMD adaptive concurrency with safe 429 requeue
+
+With HTTP enabled, the lease must exceed both request and query timeouts. Conditional InnoDB updates use current reads for AIMD growth and reset. A worker that loses a race cannot reset the observation window while the channel is full and work remains queued.
 Concurrency toward each provider follows TCP-style **AIMD**. A `429` halves the limit and pauses, and full utilization with a backlog adds +1 every 5 s. A `429` is never treated as a failure: the task goes back to the queue, the frozen credit stays put, and the retry reuses the same `attempt_key`, so the upstream sees at most one job. Timeouts are *not* requeued; they go to reconciliation.
 → With upstream capacity 8, the throttled ratio falls from **61 % (fixed 16) to 1.2 %**, at **+26 %** throughput over a fixed 4.
 
@@ -166,7 +168,20 @@ flowchart LR
 
 ## Benchmarks
 
-> All numbers come from **local experiments on a single Docker host** with one app instance. Generation experiments use the simulated upstream. Flash-sale load tests used app 4C/3G, MySQL 2C/2G and Redis 1C/512M. Each figure is the median of 3 runs. **These are not production capacity claims.**
+### Multi-worker throughput
+
+All multi-instance experiments ran multiple JVMs on one host with a simulated upstream. These historical post-refactor figures are median throughput in tasks/s across three rounds of 36 tasks per configuration.
+
+| Channel cap | Simulated execution / query delay | 1 JVM | 2 JVMs | 4 JVMs | 1→4 JVMs |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 16 | 400 / 1200 ms | 2.289 | 3.851 | 4.176 | +82.4% |
+| 4 | 500 / 300 ms | 2.160 | 2.272 | 2.273 | +5.2% |
+
+Each JVM has four polling slots and an eight-connection pool. Compare within rows only. The gains include the additional worker resources. [Run the benchmarks](experiments/distributed-scheduling/README.md)
+
+### Single-instance benchmarks
+
+> The following numbers come from **local experiments on a single Docker host** with one app instance. Generation experiments use the simulated upstream. Flash-sale load tests used app 4C/3G, MySQL 2C/2G and Redis 1C/512M. Each figure is the median of 3 runs. **These are not production capacity claims.**
 
 **Fair scheduling**: a heavy user submits 100 tasks while light users keep submitting.
 
@@ -286,6 +301,8 @@ Health endpoints: `/actuator/health`, `/actuator/health/liveness` and `/actuator
 
 ```text
 .
+├── src/test/                      # opt-in MySQL scheduling tests
+├── experiments/distributed-scheduling/  # multi-JVM experiments
 ├── src/main/java/com/aiplatform
 │   ├── identity      # phone login, sessions, roles
 │   ├── catalog       # AI apps and credit products
@@ -310,7 +327,7 @@ Health endpoints: `/actuator/health`, `/actuator/health/liveness` and `/actuator
 
 ## Known Limitations
 
-- **Single instance.** The scheduler's re-entrancy guard is in-process, so multi-instance deployment is not supported.
+- **Deployment scope.** Multi-instance evidence covers one host with multiple JVMs and a simulated upstream. Scan re-entry protection remains local. Cross-host clock skew, network partitions and real-provider failures remain untested.
 - Fairness counts tasks, not output images. AIMD reacts only to `429` and ignores latency, timeouts and 5xx.
 - If a synchronous real-provider response is lost, the task stays frozen for **manual reconciliation**. It is never auto-resubmitted or auto-refunded, which is the safe trade-off against double charging.
 - Payment is **simulated** and clearly labeled. There is no real payment channel.

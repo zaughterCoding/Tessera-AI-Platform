@@ -19,5 +19,8 @@ public class GenerationLeaseGuard {
     if (http.isEnabled() && generation.getLeaseSeconds() * 1000L <= http.getRequestTimeoutMs()) {
       throw new IllegalArgumentException("生成认领租约必须长于真实渠道请求超时");
     }
+    if (http.isEnabled() && generation.getLeaseSeconds() * 1000L <= http.getQueryTimeoutMs()) {
+      throw new IllegalArgumentException("生成认领租约必须长于真实渠道查询超时");
+    }
   }
 }

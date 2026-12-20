@@ -122,6 +122,7 @@ app:
     adaptive-pause-seconds: ${APP_GENERATION_ADAPTIVE_PAUSE_SECONDS:5}
     dispatch-batch: ${APP_GENERATION_DISPATCH_BATCH:20}
     poll-batch: ${APP_GENERATION_POLL_BATCH:20}
+    poll-concurrency: ${APP_GENERATION_POLL_CONCURRENCY:4}
     dispatch-interval-ms: ${APP_GENERATION_DISPATCH_INTERVAL_MS:2000}
     poll-scan-interval-ms: ${APP_GENERATION_POLL_SCAN_INTERVAL_MS:2000}
     lease-seconds: ${APP_GENERATION_LEASE_SECONDS:30}
