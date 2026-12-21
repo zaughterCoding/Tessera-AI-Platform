@@ -341,8 +341,8 @@ Built with Spring Boot, MyBatis-Plus, Hutool, Apache RocketMQ, Apache Kafka, Ali
 
 ## License
 
-Released under the [MIT License](LICENSE). © 2026 Haokun Zheng.
+Released under the [MIT License](LICENSE). © 2026 zaughterCoding.
 
 <div align="center">
-<sub>Made by <a href="https://github.com/zaughterCoding">Haokun Zheng</a> · If this project helps you, a ⭐ is appreciated.</sub>
+<sub>Made by <a href="https://github.com/zaughterCoding">zaughterCoding</a> · If this project helps you, a ⭐ is appreciated.</sub>
 </div>

@@ -341,8 +341,8 @@ npm run dev
 
 ## 开源协议
 
-基于 [MIT License](LICENSE) 开源。© 2026 Haokun Zheng。
+基于 [MIT License](LICENSE) 开源。© 2026 zaughterCoding。
 
 <div align="center">
-<sub>由 <a href="https://github.com/zaughterCoding">Haokun Zheng</a> 制作 · 如果这个项目对你有帮助，欢迎点个 ⭐</sub>
+<sub>由 <a href="https://github.com/zaughterCoding">zaughterCoding</a> 制作 · 如果这个项目对你有帮助，欢迎点个 ⭐</sub>
 </div>
